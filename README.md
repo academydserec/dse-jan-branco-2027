@@ -1,108 +1,109 @@
-# Mapa da Saúde Mental no Brasil — Janeiro Branco 2027
+# Mapa da Saúde Mental no Brasil — projeto de **análise de dados**
 
-Pipeline de engenharia de dados que integra **seis bases públicas** (SIM, SINAN, SIH, RAAS,
-CNES e IBGE) para responder: *onde a rede de saúde mental do SUS não acompanha a demanda,
-e o que mudou depois da pandemia?*
+> **Se você ou alguém próximo precisa de apoio: CVV — ligue 188** (24h, gratuito) ou acesse cvv.org.br.
 
-As tabelas *gold* alimentam o dashboard do projeto e qualquer análise em SQL/Python.
+Análise da mortalidade por suicídio, das autolesões notificadas e da rede de atenção
+psicossocial no Brasil, com dados públicos do DATASUS e do IBGE (SIM e SINAN 2015–2023 nas
+27 UFs, SIH e RAAS 2023, CNES jan/2024).
 
-## Arquitetura
+**Ao reproduzir este projeto você terá:** consultas SQL, 7 notebooks com análises e
+conclusões, um relatório executivo com recomendações e um dashboard interativo. **Não é
+preciso rodar nenhum pipeline:** os dados já estão no repositório, em `analise/dados`.
 
-```
- FTP DATASUS (.dbc)                               API SIDRA (IBGE)
- SIM · SINAN · SIH · RAAS · CNES                  população · idade · renda · Gini
-          │  extract/ (registro de fontes, retry, cache, manifesto)  │
-          ▼                                                          ▼
- ┌──────────────── BRONZE  Parquet, dado bruto, particionado ano/mes/uf ───────────┐
- └───────────────────────────────────────┬─────────────────────────────────────────┘
-                                         ▼  transform/ (incremental)
- ┌──────────────── SILVER  Parquet tipado + tabela de cobertura ───────────────────┐
- └───────────────────────────────────────┬─────────────────────────────────────────┘
-                                         ▼  contratos de schema + SQL (DuckDB)
- ┌──────────────── GOLD  14 tabelas  ─►  testes de qualidade  ─►  Parquet/CSV ─────┐
- └─────────────────────────────────────────────────────────────────────────────────┘
-```
+![Taxa de suicídio por região](analise/relatorio/figuras/fig01_serie_regioes.png)
 
-Detalhes e justificativas: [docs/ARQUITETURA.md](docs/ARQUITETURA.md) ·
-Colunas: [docs/DICIONARIO_DADOS.md](docs/DICIONARIO_DADOS.md) ·
-Reproduzir como portfólio: [docs/REPLICAR.md](docs/REPLICAR.md)
+## Pré-requisitos
 
-## Como rodar
+- Python 3.11+ e Git
+- Nenhuma conta, chave ou download extra: os dados (~1 MB) vêm junto com o repositório.
+
+## Reproduzir passo a passo
+
+**1. Instalar**
 
 ```powershell
-pip install -e ".[dev]"
+git clone https://github.com/academydserec/dse-jan-branco-2027.git
+cd dse-jan-branco-2027
+git switch analista-dados
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e ".[analise]"
 ```
+
+**2. Ler as análises.** Os notebooks já estão salvos com as saídas; dá para lê-los direto no
+GitHub ou abrir localmente:
 
 ```powershell
-jb run --years 2019-2023 --monthly-years 2023 --ufs AC,RR --municipal
+jupyter lab analise/notebooks
 ```
 
-| Comando | O que faz |
+**3. Rodar as consultas SQL** sobre os dados
+
+```powershell
+python -c "from janeiro_branco.analytics import data; print(data.sql_arquivo('02_ranking_ufs.sql'))"
+```
+
+**4. Abrir o dashboard** (http://localhost:8501)
+
+```powershell
+jb dashboard
+```
+
+**5. Regerar as figuras do relatório**
+
+```powershell
+jb relatorio
+```
+
+**6. Conferir que tudo funciona**
+
+```powershell
+pytest tests/test_analytics.py tests/test_analise_snapshot.py
+```
+
+## O que está em cada lugar
+
+| Caminho | Conteúdo |
 |---|---|
-| `jb run` | extract → silver → gold → quality |
-| `jb extract --sources sim,ibge` | só baixa (fontes: `sim, sinan, sih, raas, cnes, ibge`) |
-| `jb silver` / `jb gold` | reprocessa sem baixar (silver é incremental; `--force` refaz tudo) |
-| `jb quality` | roda os testes de dados; sai com código 1 se houver falha |
-| `jb status` | resumo do que já foi ingerido (manifesto) |
-| `jb docs` | regenera o dicionário de dados |
+| `analise/dados/` | dados prontos (17 tabelas Parquet) + malha das UFs |
+| `analise/sql/` | 7 consultas comentadas: CTEs, funções de janela, agregação condicional |
+| `analise/notebooks/` | `00` guia dos dados · `01` panorama · `02` quem · `03` tentativas · `04` rede e prioridade · `05` pandemia · `06` desigualdade e municípios |
+| `analise/RELATORIO.md` | relatório executivo: achados, recomendações e limitações |
+| `analise/dashboard/app.py` | dashboard Streamlit |
+| `src/janeiro_branco/analytics/` | métricas, indicadores e estilo dos gráficos usados por tudo acima |
 
-Também via Docker (`docker compose run --rm pipeline run ...`) ou `make sample`.
+## Etapas para fazer uma análise similar
 
-**Orquestração (opcional):** `pip install -e ".[dagster]"` e `dagster dev` — assets particionados,
-checks de qualidade bloqueantes e schedules mensais. Ver [docs/ARQUITETURA.md](docs/ARQUITETURA.md#11-orquestração-com-dagster-opcional).
-Testes: `pytest` (sem rede). Dados ficam em `data/` (ou `JB_DATA_DIR`).
+| Etapa | O que fazer | Onde ver neste projeto |
+|---|---|---|
+| 1. Perguntas | Transforme o tema em 5–6 perguntas que um gestor faria | `analise/README.md` |
+| 2. Conhecer os dados | Descubra o que cada tabela cobre e o que uma linha representa | notebook `00_guia_dos_dados` |
+| 3. SQL | Responda às perguntas com SQL | `analise/sql/` |
+| 4. Exploração | Tendência, regiões e perfil, com uma conclusão por notebook | notebooks `01`, `02`, `03` |
+| 5. Métodos | Taxa por 100 mil, taxa padronizada por idade, IC de Poisson | `analytics/metrics.py` |
+| 6. Análises de decisão | Prioridade (risco × rede), ruptura da pandemia, desigualdade | notebooks `04`, `05`, `06` |
+| 7. Visualização | Título = conclusão, paleta acessível, um eixo por gráfico | `analise/relatorio/figuras/` |
+| 8. Dashboard | Filtros, mapa e uma tabela para cada gráfico | `analise/dashboard/app.py` |
+| 9. Storytelling | Uma página para o gestor: achados, recomendações, limitações | `analise/RELATORIO.md` |
+| 10. Publicar | Dashboard no Streamlit Community Cloud e um post com 1 gráfico | `analise/PORTFOLIO.md` |
 
-## Tabelas gold
+## Principais achados
 
-| Tema | Tabelas |
-|---|---|
-| Mortalidade por suicídio | `gold_suicidio_uf_ano`, `gold_suicidio_padronizada_uf_ano`, `gold_suicidio_regiao_ano`, `gold_suicidio_perfil`, `gold_suicidio_municipio_ano` |
-| Violência autoprovocada | `gold_autoprovocada_uf_ano`, `gold_autoprovocada_perfil` |
-| Internações (CID F) | `gold_internacoes_uf_ano`, `gold_internacoes_grupo_cid` |
-| Rede e capacidade | `gold_raas_uf_ano`, `gold_capacidade_uf` |
-| Contexto | `gold_pandemia_uf`, `gold_socioeconomico_uf_ano`, `gold_correlacoes` |
+- A taxa de suicídio subiu **50%** entre 2015 e 2023 (5,5 → 8,2 por 100 mil; 17 mil óbitos em 2023).
+- Entre 20 e 29 anos a alta foi de **72%**; as notificações de autolesão foram multiplicadas por **4,6**, com pico entre 15 e 19 anos.
+- **34 notificações por óbito** entre mulheres e 4 entre homens.
+- A cobertura de CAPS **não acompanha** a mortalidade entre UFs (r ≈ 0); DF, MS, AP, AC, RO, PR e GO têm taxa acima da mediana e rede abaixo dela.
 
-## Decisões metodológicas
+Detalhes, recomendações e limitações: [analise/RELATORIO.md](analise/RELATORIO.md).
 
-| Tema | Decisão |
-|---|---|
-| Suicídio | Causa básica CID-10 **X60–X84**, UF/município de **residência** |
-| Violência autoprovocada | SINAN/VIOL com `LES_AUTOP = 1` (tentativas e autolesões notificadas) |
-| Internações | SIH/SUS com diagnóstico principal no capítulo **F** |
-| CAPS | CNES `TP_UNID = 70`; leitos de saúde mental `CODLEITO` 47, 73, 87 |
-| População | Censo > estimativa; lacunas interpoladas linearmente |
-| Taxa padronizada | Método direto, população-padrão Brasil 2010 |
-| Pré × pós-pandemia | 2018–2019 vs. 2020–2023 |
+## Para ir além
 
-Limitações (degrau populacional de 2022, notificação ≠ incidência, subnotificação no SIM,
-correlações ecológicas) estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#limitações-conhecidas).
+- [analise/README.md](analise/README.md): perguntas, métodos e limitações em detalhe.
+- [analise/PORTFOLIO.md](analise/PORTFOLIO.md): roteiro de estudo, ideias para deixar o projeto seu, perguntas de entrevista e como publicar.
+- Atualizar os dados exige o pipeline de engenharia (branch `data-engineer`) e depois `jb snapshot`.
 
-## Roadmap
+## Comunicação responsável
 
-**Engenharia de dados**
-- [x] SIM — mortalidade por suicídio (UF, município, perfil)
-- [x] SINAN — violência autoprovocada
-- [x] SIH/SUS — internações por transtornos mentais e custo
-- [x] RAAS — produção dos CAPS
-- [x] CNES — CAPS e leitos de saúde mental
-- [x] IBGE — população (UF e município), estrutura etária, renda e Gini
-- [x] Taxa padronizada por idade
-- [x] Capacidade instalada vs. demanda
-- [x] Granularidade municipal
-- [x] Contratos de schema, testes de qualidade, manifesto de linhagem
-- [x] CI (lint + testes), execução agendada de amostra, Docker
-- [x] Orquestração com Dagster (assets, partições, checks, schedules)
-- [ ] Publicar a gold na nuvem para o dashboard — ver "Como evoluir" na arquitetura
-
-**Análise e produto**
-- [ ] Dashboard interativo (mapa + séries)
-- [ ] Série de conteúdo para o Janeiro Branco
-
-## Fontes
-
-- DATASUS — `ftp.datasus.gov.br/dissemin/publicos` (SIM, SINAN, SIHSUS, SIASUS, CNES)
-- IBGE SIDRA — tabelas 6579, 1552, 4709, 7358, 7531, 7435; API de localidades
-
----
-
-Se você ou alguém próximo precisa de apoio: **CVV — ligue 188** (24h, gratuito) ou acesse cvv.org.br.
+Este projeto segue as recomendações da OMS para quem publica sobre suicídio: meios apenas em
+categorias amplas, sem linguagem sensacionalista e sempre com canais de ajuda.
+**CVV — 188**, 24 horas, gratuito.

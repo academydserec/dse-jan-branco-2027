@@ -19,6 +19,15 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
+# Análise: notebooks, relatório e dashboard (analise/)
+analise = [
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "plotly>=5.20",
+    "streamlit>=1.35",
+    "jupyter>=1.0",
+    "nbformat>=5.9",
+]
 # Orquestração opcional: `dagster dev` na raiz do projeto
 dagster = ["dagster>=1.10", "dagster-webserver>=1.10"]
 
