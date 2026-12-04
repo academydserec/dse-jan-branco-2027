@@ -6,8 +6,9 @@ Projeto de portfólio sobre saúde mental no Brasil com **dados públicos** do D
 mortalidade por suicídio, autolesões notificadas, internações por transtornos mentais e a rede
 de atenção psicossocial (CAPS e leitos).
 
-O repositório tem **dois projetos**, um em cada branch. Escolha o da sua carreira, ou faça os
-dois. Cada branch tem o próprio README com o passo a passo completo para reproduzir.
+O repositório tem **dois projetos**. A `main` reúne o código dos dois; cada projeto também tem
+a sua branch, com um README específico da área e o passo a passo completo para reproduzir.
+Escolha o da sua carreira, ou faça os dois.
 
 ## Como acessar cada projeto
 
