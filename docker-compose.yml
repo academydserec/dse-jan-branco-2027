@@ -1,0 +1,8 @@
+# Uso:
+#   docker compose run --rm pipeline run --years 2019-2023 --ufs AC,RR
+#   docker compose run --rm pipeline status
+services:
+  pipeline:
+    build: .
+    volumes:
+      - ./data:/data
