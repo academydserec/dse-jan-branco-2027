@@ -1,0 +1,15 @@
+# Configuração da instância Dagster local. Use com:
+#   $env:DAGSTER_HOME = "$PWD\dagster_home"   (PowerShell)
+#   export DAGSTER_HOME=$PWD/dagster_home     (bash)
+#   dagster dev
+concurrency:
+  pools:
+    # O FTP do DATASUS derruba conexões quando há muitas simultâneas.
+    # Todos os assets bronze do DATASUS usam o pool "datasus_ftp".
+    default_limit: 4
+  runs:
+    max_concurrent_runs: 8
+
+# Sensores de automação (silver/gold "eager") ligados por padrão
+auto_materialize:
+  enabled: true
