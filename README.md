@@ -4,7 +4,15 @@ Pipeline de engenharia de dados que integra **seis bases públicas** (SIM, SINAN
 CNES e IBGE) para responder: *onde a rede de saúde mental do SUS não acompanha a demanda,
 e o que mudou depois da pandemia?*
 
-As tabelas *gold* alimentam o dashboard do projeto e qualquer análise em SQL/Python.
+O repositório tem **duas trilhas de portfólio** sobre a mesma base:
+
+| Trilha | Para quem | Onde começar |
+|---|---|---|
+| **Engenharia de dados** | quer mostrar ingestão, modelagem, qualidade e orquestração | este README · [docs/REPLICAR.md](docs/REPLICAR.md) |
+| **Análise de dados** | quer mostrar SQL, estatística, visualização, dashboard e storytelling | [analise/README.md](analise/README.md) · [analise/PORTFOLIO.md](analise/PORTFOLIO.md) |
+
+A trilha de análise usa um **snapshot versionado da gold** (`analise/dados`): funciona logo
+após o `git clone`, sem rodar o pipeline.
 
 ## Arquitetura
 
@@ -45,6 +53,8 @@ jb run --years 2019-2023 --monthly-years 2023 --ufs AC,RR --municipal
 | `jb quality` | roda os testes de dados; sai com código 1 se houver falha |
 | `jb status` | resumo do que já foi ingerido (manifesto) |
 | `jb docs` | regenera o dicionário de dados |
+| `jb snapshot` | publica a gold em `analise/dados` (ponte engenharia → análise) |
+| `jb relatorio` / `jb dashboard` | figuras do relatório / dashboard Streamlit |
 
 Também via Docker (`docker compose run --rm pipeline run ...`) ou `make sample`.
 
@@ -94,8 +104,12 @@ correlações ecológicas) estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#l
 - [x] Orquestração com Dagster (assets, partições, checks, schedules)
 - [ ] Publicar a gold na nuvem para o dashboard — ver "Como evoluir" na arquitetura
 
-**Análise e produto**
-- [ ] Dashboard interativo (mapa + séries)
+**Análise e produto** ([analise/](analise/README.md))
+- [x] Snapshot versionado da gold para análise
+- [x] 7 consultas SQL comentadas e 7 notebooks executados
+- [x] Relatório executivo com figuras
+- [x] Dashboard interativo (mapa, séries, prioridade, municípios)
+- [ ] Publicar o dashboard (Streamlit Community Cloud)
 - [ ] Série de conteúdo para o Janeiro Branco
 
 ## Fontes

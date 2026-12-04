@@ -1,0 +1,68 @@
+{
+  "gerado_em": "2026-12-04T14:14:56+00:00",
+  "origem": "pipeline janeiro_branco (camada gold)",
+  "cobertura": {
+    "cnes_lt": {
+      "ano_inicial": 2024,
+      "ano_final": 2024,
+      "ufs": 27
+    },
+    "cnes_st": {
+      "ano_inicial": 2024,
+      "ano_final": 2024,
+      "ufs": 27
+    },
+    "raas": {
+      "ano_inicial": 2023,
+      "ano_final": 2023,
+      "ufs": 27
+    },
+    "sih": {
+      "ano_inicial": 2023,
+      "ano_final": 2023,
+      "ufs": 27
+    },
+    "sim": {
+      "ano_inicial": 2015,
+      "ano_final": 2023,
+      "ufs": 27
+    },
+    "sinan": {
+      "ano_inicial": 2015,
+      "ano_final": 2023,
+      "ufs": 27
+    }
+  },
+  "tabelas": {
+    "gold_suicidio_uf_ano": 243,
+    "gold_suicidio_padronizada_uf_ano": 243,
+    "gold_suicidio_regiao_ano": 54,
+    "gold_suicidio_perfil": 43400,
+    "gold_suicidio_municipio_ano": 50228,
+    "gold_autoprovocada_uf_ano": 243,
+    "gold_autoprovocada_perfil": 100972,
+    "gold_internacoes_uf_ano": 27,
+    "gold_internacoes_grupo_cid": 1681,
+    "gold_raas_uf_ano": 27,
+    "gold_capacidade_uf": 27,
+    "gold_pandemia_uf": 27,
+    "gold_socioeconomico_uf_ano": 243,
+    "gold_correlacoes": 45,
+    "mart_suicidio_faixa_etaria": 90,
+    "mart_autoprovocada_faixa_etaria": 90,
+    "dim_uf": 27
+  },
+  "padrao_taxa_padronizada": "Brasil 2010",
+  "periodos_pandemia": {
+    "pre": [
+      2018,
+      2019
+    ],
+    "pos": [
+      2020,
+      2021,
+      2022,
+      2023
+    ]
+  }
+}
