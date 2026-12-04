@@ -1,10 +1,14 @@
-# Mapa da Saúde Mental no Brasil — Janeiro Branco 2027
+# Mapa da Saúde Mental no Brasil — projeto de **engenharia de dados**
 
-Pipeline de engenharia de dados que integra **seis bases públicas** (SIM, SINAN, SIH, RAAS,
-CNES e IBGE) para responder: *onde a rede de saúde mental do SUS não acompanha a demanda,
-e o que mudou depois da pandemia?*
+> **Se você ou alguém próximo precisa de apoio: CVV — ligue 188** (24h, gratuito) ou acesse cvv.org.br.
 
-As tabelas *gold* alimentam o dashboard do projeto e qualquer análise em SQL/Python.
+Pipeline que baixa seis bases públicas de saúde (DATASUS e IBGE), limpa, integra e entrega
+tabelas analíticas confiáveis sobre mortalidade por suicídio, autolesões notificadas,
+internações por transtornos mentais e a rede de atenção psicossocial (CAPS e leitos).
+
+**Ao reproduzir este projeto você terá:** um pipeline em camadas (bronze → silver → gold)
+rodando na sua máquina, um warehouse DuckDB com 14 tabelas prontas para análise, testes de
+qualidade de dados, orquestração com Dagster, CI e Docker.
 
 ## Arquitetura
 
@@ -23,36 +27,90 @@ As tabelas *gold* alimentam o dashboard do projeto e qualquer análise em SQL/Py
  └─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Detalhes e justificativas: [docs/ARQUITETURA.md](docs/ARQUITETURA.md) ·
-Colunas: [docs/DICIONARIO_DADOS.md](docs/DICIONARIO_DADOS.md) ·
-Reproduzir como portfólio: [docs/REPLICAR.md](docs/REPLICAR.md)
+## Pré-requisitos
 
-## Como rodar
+| Item | Observação |
+|---|---|
+| Python 3.11+ e Git | — |
+| Disco | ~1 GB para a amostra; 15–25 GB para o Brasil inteiro |
+| Rede | acesso a `ftp.datasus.gov.br` (porta 21) e `apisidra.ibge.gov.br`; redes corporativas costumam bloquear FTP |
+| Docker (opcional) | alternativa se o `pyreaddbc` não instalar no Windows |
+
+Nenhuma conta ou chave de API: todas as fontes são públicas.
+
+## Reproduzir passo a passo
+
+**1. Instalar**
 
 ```powershell
+git clone https://github.com/academydserec/dse-jan-branco-2027.git
+cd dse-jan-branco-2027
+git switch data-engineer
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 ```
+
+**2. Conferir que tudo funciona (sem rede)**
+
+```powershell
+pytest
+```
+
+**3. Rodar uma amostra (cerca de 10 minutos):** Acre e Roraima, todas as fontes
 
 ```powershell
 jb run --years 2019-2023 --monthly-years 2023 --ufs AC,RR --municipal
 ```
+
+**4. Ver o resultado**
+
+```powershell
+jb status
+```
+
+```powershell
+python -c "import duckdb; print(duckdb.connect('data/janeiro_branco.duckdb').sql('FROM gold_suicidio_padronizada_uf_ano'))"
+```
+
+As tabelas também ficam em `data/gold/*.parquet|csv`, e o relatório de qualidade em
+`data/gold/_qualidade.json`.
+
+**5. (Opcional) Brasil inteiro:** algumas horas na primeira execução; é idempotente e pode ser retomado
+
+```powershell
+jb run --years 2015-2023 --monthly-years 2023 --municipal --workers 8
+```
+
+**6. (Opcional) Orquestrar com Dagster**
+
+```powershell
+pip install -e ".[dagster]"
+$env:DAGSTER_HOME = "$PWD\dagster_home"
+dagster dev
+```
+
+Abre em http://localhost:3000, com os assets, as partições por UF e mês e os checks de
+qualidade.
+
+**7. (Opcional) Docker**
+
+```powershell
+docker compose run --rm pipeline run --years 2019-2023 --monthly-years 2023 --ufs AC,RR
+```
+
+## Comandos
 
 | Comando | O que faz |
 |---|---|
 | `jb run` | extract → silver → gold → quality |
 | `jb extract --sources sim,ibge` | só baixa (fontes: `sim, sinan, sih, raas, cnes, ibge`) |
 | `jb silver` / `jb gold` | reprocessa sem baixar (silver é incremental; `--force` refaz tudo) |
-| `jb quality` | roda os testes de dados; sai com código 1 se houver falha |
-| `jb status` | resumo do que já foi ingerido (manifesto) |
+| `jb quality` | testes de dados; sai com código 1 se houver falha |
+| `jb status` | resumo do que já foi ingerido |
 | `jb docs` | regenera o dicionário de dados |
 
-Também via Docker (`docker compose run --rm pipeline run ...`) ou `make sample`.
-
-**Orquestração (opcional):** `pip install -e ".[dagster]"` e `dagster dev` — assets particionados,
-checks de qualidade bloqueantes e schedules mensais. Ver [docs/ARQUITETURA.md](docs/ARQUITETURA.md#11-orquestração-com-dagster-opcional).
-Testes: `pytest` (sem rede). Dados ficam em `data/` (ou `JB_DATA_DIR`).
-
-## Tabelas gold
+## O que o pipeline entrega (gold)
 
 | Tema | Tabelas |
 |---|---|
@@ -62,47 +120,36 @@ Testes: `pytest` (sem rede). Dados ficam em `data/` (ou `JB_DATA_DIR`).
 | Rede e capacidade | `gold_raas_uf_ano`, `gold_capacidade_uf` |
 | Contexto | `gold_pandemia_uf`, `gold_socioeconomico_uf_ano`, `gold_correlacoes` |
 
-## Decisões metodológicas
+Colunas e tipos: [docs/DICIONARIO_DADOS.md](docs/DICIONARIO_DADOS.md).
 
-| Tema | Decisão |
-|---|---|
-| Suicídio | Causa básica CID-10 **X60–X84**, UF/município de **residência** |
-| Violência autoprovocada | SINAN/VIOL com `LES_AUTOP = 1` (tentativas e autolesões notificadas) |
-| Internações | SIH/SUS com diagnóstico principal no capítulo **F** |
-| CAPS | CNES `TP_UNID = 70`; leitos de saúde mental `CODLEITO` 47, 73, 87 |
-| População | Censo > estimativa; lacunas interpoladas linearmente |
-| Taxa padronizada | Método direto, população-padrão Brasil 2010 |
-| Pré × pós-pandemia | 2018–2019 vs. 2020–2023 |
+## Como o projeto foi construído (uma etapa por commit)
 
-Limitações (degrau populacional de 2022, notificação ≠ incidência, subnotificação no SIM,
-correlações ecológicas) estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md#limitações-conhecidas).
+Para estudar o projeto crescendo, siga os commits na ordem (`git log --reverse --oneline`)
+e use `git switch --detach <hash>` para voltar a cada etapa.
 
-## Roadmap
+| Etapa | O que fazer para ter algo similar | Commit | Entregável |
+|---|---|---|---|
+| 1. Estrutura | Pacote Python, `pyproject.toml`, configurações e dicionários de códigos | `e5cd3a2` | projeto instalável |
+| 2. Extração | Baixar uma fonte, entender o `.dbc` e generalizar num extrator com retry, cache e manifesto | `56a8299` | camada bronze |
+| 3. Limpeza | Regras de negócio: filtros de CID, decodificação de idade, UF de residência | `f79bc77` | camada silver |
+| 4. Modelagem | Tabelas analíticas em SQL, contratos de schema e testes de qualidade | `7f94473` | camada gold |
+| 5. Testes | Testes com dados pequenos montados à mão | `6501357` | `pytest` sem rede |
+| 6. Orquestração | Assets particionados, checks e agendamentos no Dagster | `96e2b68` | `dagster dev` |
+| 7. Infraestrutura | Docker e CI com lint e testes | `6389081` | CI verde |
+| 8. Documentação | Arquitetura, decisões, limitações e dicionário gerado do código | `bd7d489` | docs |
 
-**Engenharia de dados**
-- [x] SIM — mortalidade por suicídio (UF, município, perfil)
-- [x] SINAN — violência autoprovocada
-- [x] SIH/SUS — internações por transtornos mentais e custo
-- [x] RAAS — produção dos CAPS
-- [x] CNES — CAPS e leitos de saúde mental
-- [x] IBGE — população (UF e município), estrutura etária, renda e Gini
-- [x] Taxa padronizada por idade
-- [x] Capacidade instalada vs. demanda
-- [x] Granularidade municipal
-- [x] Contratos de schema, testes de qualidade, manifesto de linhagem
-- [x] CI (lint + testes), execução agendada de amostra, Docker
-- [x] Orquestração com Dagster (assets, partições, checks, schedules)
-- [ ] Publicar a gold na nuvem para o dashboard — ver "Como evoluir" na arquitetura
+## Para ir além
 
-**Análise e produto**
-- [ ] Dashboard interativo (mapa + séries)
-- [ ] Série de conteúdo para o Janeiro Branco
+- [docs/REPLICAR.md](docs/REPLICAR.md): armadilhas comuns, como adaptar para outro tema e como apresentar no portfólio.
+- [docs/ARQUITETURA.md](docs/ARQUITETURA.md): decisões de design, limitações conhecidas e próximos passos.
+
+## Limitações
+
+Subnotificação de suicídio no SIM; notificação no SINAN não é incidência; degrau populacional
+no ano do Censo 2022; o SIH cobre só o SUS. Detalhes em
+[docs/ARQUITETURA.md](docs/ARQUITETURA.md#limitações-conhecidas).
 
 ## Fontes
 
-- DATASUS — `ftp.datasus.gov.br/dissemin/publicos` (SIM, SINAN, SIHSUS, SIASUS, CNES)
-- IBGE SIDRA — tabelas 6579, 1552, 4709, 7358, 7531, 7435; API de localidades
-
----
-
-Se você ou alguém próximo precisa de apoio: **CVV — ligue 188** (24h, gratuito) ou acesse cvv.org.br.
+- DATASUS: `ftp.datasus.gov.br/dissemin/publicos` (SIM, SINAN, SIHSUS, SIASUS, CNES)
+- IBGE SIDRA: tabelas 6579, 1552, 4709, 7358, 7531, 7435; API de localidades
