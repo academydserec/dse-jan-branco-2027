@@ -1,0 +1,12 @@
+# Tema do dashboard (analise/dashboard/app.py). Fixado em claro: os gráficos usam a
+# paleta validada para a superfície branca.
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f9f9f9"
+textColor = "#191919"
+font = "sans serif"
+
+[server]
+headless = true
