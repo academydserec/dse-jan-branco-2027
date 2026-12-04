@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+# Camadas de dados (geradas pelo pipeline, não versionadas)
+data/
+*.duckdb
+*.duckdb.wal
+.pytest_cache
+.ruff_cache
+
+
+# Estado local do Dagster (runs, logs, eventos)
+dagster_home/*
+!dagster_home/dagster.yaml
+.tmp_dagster_home_*/

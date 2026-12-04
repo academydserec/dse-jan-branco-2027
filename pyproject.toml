@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "janeiro-branco"
+version = "0.1.0"
+description = "Mapa da Saúde Mental no Brasil — pipeline de dados (DATASUS + IBGE) para o Janeiro Branco"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.1",
+    "pyarrow>=14",
+    "duckdb>=1.0",
+    "requests>=2.31",
+    "pyreaddbc>=2.0",
+    "dbfread>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+# Orquestração opcional: `dagster dev` na raiz do projeto
+dagster = ["dagster>=1.10", "dagster-webserver>=1.10"]
+
+[project.scripts]
+jb = "janeiro_branco.pipeline:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.dagster]
+module_name = "janeiro_branco.orchestration.definitions"
+code_location_name = "janeiro_branco"
