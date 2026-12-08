@@ -6,9 +6,9 @@ Projeto de portfólio sobre saúde mental no Brasil com **dados públicos** do D
 mortalidade por suicídio, autolesões notificadas, internações por transtornos mentais e a rede
 de atenção psicossocial (CAPS e leitos).
 
-O repositório tem **dois projetos**. A `main` reúne o código dos dois; cada projeto também tem
-a sua branch, com um README específico da área e o passo a passo completo para reproduzir.
-Escolha o da sua carreira, ou faça os dois.
+O repositório tem **três projetos**, um para cada carreira em dados. A `main` reúne o código dos
+três; cada projeto também tem a sua branch, com um README específico da área e o passo a passo
+completo para reproduzir. Escolha o da sua carreira, ou faça os três.
 
 ## Como acessar cada projeto
 
@@ -21,6 +21,7 @@ cd dse-jan-branco-2027
 |---|---|---|
 | 🛠️ Engenharia de dados | `git switch data-engineer` | [branch `data-engineer`](https://github.com/academydserec/dse-jan-branco-2027/tree/data-engineer) |
 | 📊 Análise de dados | `git switch analista-dados` | [branch `analista-dados`](https://github.com/academydserec/dse-jan-branco-2027/tree/analista-dados) |
+| 🔬 Ciência de dados | `git switch data-scientist` | [branch `data-scientist`](https://github.com/academydserec/dse-jan-branco-2027/tree/data-scientist) |
 
 ## O que você consegue realizar em cada um
 
@@ -52,24 +53,38 @@ Você transforma os dados em **respostas e recomendações**:
 **Resultado:** um diagnóstico de onde e para quem agir, com recomendações para gestores de
 saúde e um dashboard pronto para publicar.
 
-## Se você fizer os dois
+### 🔬 Ciência de dados — branch `data-scientist`
 
-Juntos, os dois projetos formam um **produto de dados completo, da fonte à decisão**:
+Para quem quer trabalhar como **cientista de dados**. Não é preciso rodar o pipeline: os dados
+de modelagem já vêm na branch.
+
+Você usa **modelos para responder o que a contagem simples não responde**:
+
+- identifica os municípios com risco realmente alto com estimação Bayesiana empírica;
+- prevê os óbitos por UF, comparando modelos ano a ano e calibrando o intervalo de incerteza;
+- treina um classificador sobre repetição da autolesão, com validação no tempo, análise de equidade e Model Card.
+
+**Resultado:** modelos validados, com incerteza e limites de uso documentados.
+
+## Se você fizer os três
+
+Juntos, os projetos formam um **produto de dados completo, da fonte à decisão**:
 
 ```
- dados públicos ─► pipeline automatizado ─► dados confiáveis ─► análises ─► relatório + dashboard
- (DATASUS, IBGE)     (engenharia)            (gold + testes)    (análise)    (decisão do gestor)
+ dados públicos ─► engenharia ─► dados confiáveis ─┬─► análise  ─► o que aconteceu, relatório e dashboard
+ (DATASUS, IBGE)    (pipeline)    (gold + testes)  └─► ciência  ─► o que esperar, onde o risco é maior
 ```
 
-| Com os dois você terá | |
+| Com os três você terá | |
 |---|---|
-| **Um painel de monitoramento de saúde mental** | alimentado por um pipeline agendado: o Dagster busca os dados novos todo mês, os testes garantem a qualidade e um comando (`jb snapshot`) leva os dados atualizados para o dashboard |
-| **Um ciclo completo de dados no portfólio** | ingestão, modelagem, qualidade, orquestração, SQL, estatística, visualização e comunicação |
-| **Um caso para contar em entrevista** | "construí um produto de dados de ponta a ponta com 6 fontes públicas, do FTP do DATASUS até recomendações para o SUS" |
+| **Um sistema de inteligência em saúde mental** | pipeline agendado que busca e valida os dados, painel que mostra a situação atual e modelos que apontam risco municipal e projetam os próximos anos |
+| **O ciclo completo de dados no portfólio** | ingestão, qualidade, orquestração, SQL, visualização, estatística, aprendizado de máquina e comunicação |
+| **Um caso para contar em entrevista** | "fui do FTP do DATASUS até recomendações e modelos validados para o SUS" |
 
-A ordem recomendada é **engenharia primeiro, depois análise**: você entende de onde vem cada
-número antes de interpretá-lo. A ponte entre os dois é o comando `jb snapshot`, que copia a
-camada gold da engenharia para a pasta de dados da análise.
+A ordem recomendada é **engenharia, depois análise, depois ciência de dados**: você entende de
+onde vem cada número antes de interpretá-lo, e conhece o problema antes de modelá-lo. As pontes
+são dois comandos: `jb snapshot` leva a camada gold para a análise, e `jb ds-dataset` monta o
+dataset de modelagem a partir do pipeline.
 
 ## Fontes de dados
 
