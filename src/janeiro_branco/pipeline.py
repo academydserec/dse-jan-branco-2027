@@ -10,6 +10,8 @@ Uso:
     jb snapshot                                      # publica a gold em analise/dados
     jb relatorio                                     # gera as figuras do relatório
     jb dashboard                                     # abre o dashboard (Streamlit)
+    jb ds-dataset                                    # monta o dataset de modelagem (SINAN)
+    jb ds-treinar                                    # treina e avalia o classificador
 """
 
 from __future__ import annotations
@@ -266,7 +268,8 @@ def build_parser() -> argparse.ArgumentParser:
     d = config.RunConfig()
     p = argparse.ArgumentParser(prog="jb", description="Pipeline Mapa da Saúde Mental no Brasil")
     p.add_argument("command", choices=["extract", "silver", "gold", "quality", "run", "status", "docs",
-                                           "snapshot", "relatorio", "dashboard"])
+                                           "snapshot", "relatorio", "dashboard",
+                                           "ds-dataset", "ds-treinar"])
     p.add_argument("--years", default="2010-2023", help="anos das bases anuais (SIM, SINAN). Ex.: 2010-2023")
     p.add_argument("--monthly-years", default=f"{d.monthly_years[0]}-{d.monthly_years[-1]}",
                    help="anos das bases mensais (SIH, RAAS)")
@@ -300,6 +303,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "docs":
         out = catalog.write_data_dictionary(paths)
         print(f"dicionário de dados: {out}")
+        return 0
+    # --- ciência de dados (imports tardios: extra [ciencia]) ---
+    if args.command == "ds-dataset":
+        from janeiro_branco.ds import dataset
+        print(json.dumps(dataset.exportar(paths), indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "ds-treinar":
+        from janeiro_branco.ds import classifier, dataset
+        resumo = classifier.salvar(classifier.treinar(dataset.carregar()))
+        print(json.dumps(resumo["teste"], indent=2, ensure_ascii=False))
         return 0
     # --- análise (consome a gold; imports tardios: dependências opcionais) ---
     if args.command == "snapshot":

@@ -1,112 +1,106 @@
-# Mapa da Saúde Mental no Brasil — projeto de **análise de dados**
+# Mapa da Saúde Mental no Brasil — Janeiro Branco 2027
 
 > **Se você ou alguém próximo precisa de apoio: CVV — ligue 188** (24h, gratuito) ou acesse cvv.org.br.
 
-Análise da mortalidade por suicídio, das autolesões notificadas e da rede de atenção
-psicossocial no Brasil, com dados públicos do DATASUS e do IBGE (SIM e SINAN 2015–2023 nas
-27 UFs, SIH e RAAS 2023, CNES jan/2024).
+Projeto de portfólio sobre saúde mental no Brasil com **dados públicos** do DATASUS e do IBGE:
+mortalidade por suicídio, autolesões notificadas, internações por transtornos mentais e a rede
+de atenção psicossocial (CAPS e leitos).
 
-**Ao reproduzir este projeto você terá:** consultas SQL, 7 notebooks com análises e
-conclusões, um relatório executivo com recomendações e um dashboard interativo. **Não é
-preciso rodar nenhum pipeline:** os dados já estão no repositório, em `analise/dados`.
+O repositório tem **três projetos**, um para cada carreira em dados. A `main` reúne o código dos
+três; cada projeto também tem a sua branch, com um README específico da área e o passo a passo
+completo para reproduzir. Escolha o da sua carreira, ou faça os três.
 
-![Taxa de suicídio por região](analise/relatorio/figuras/fig01_serie_regioes.png)
-
-## Pré-requisitos
-
-- Python 3.11+ e Git
-- Nenhuma conta, chave ou download extra: os dados (~1 MB) vêm junto com o repositório.
-
-## Reproduzir passo a passo
-
-**1. Instalar**
+## Como acessar cada projeto
 
 ```powershell
 git clone https://github.com/academydserec/dse-jan-branco-2027.git
 cd dse-jan-branco-2027
-git switch analista-dados
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -e ".[analise,dev]"
 ```
 
-No Linux ou macOS, ative o ambiente com `source .venv/bin/activate`. Se o PowerShell bloquear a
-ativação, rode antes `Set-ExecutionPolicy -Scope Process RemoteSigned`.
-
-**2. Ler as análises.** Os notebooks já estão salvos com as saídas; dá para lê-los direto no
-GitHub ou abrir localmente:
-
-```powershell
-jupyter lab analise/notebooks
-```
-
-**3. Rodar as consultas SQL** sobre os dados
-
-```powershell
-python -c "from janeiro_branco.analytics import data; print(data.sql_arquivo('02_ranking_ufs.sql'))"
-```
-
-**4. Abrir o dashboard** (http://localhost:8501)
-
-```powershell
-jb dashboard
-```
-
-**5. Regerar as figuras do relatório**
-
-```powershell
-jb relatorio
-```
-
-**6. Conferir que tudo funciona**
-
-```powershell
-pytest tests/test_analytics.py tests/test_analise_snapshot.py
-```
-
-## O que está em cada lugar
-
-| Caminho | Conteúdo |
-|---|---|
-| `analise/dados/` | dados prontos (17 tabelas Parquet) + malha das UFs |
-| `analise/sql/` | 7 consultas comentadas: CTEs, funções de janela, agregação condicional |
-| `analise/notebooks/` | `00` guia dos dados · `01` panorama · `02` quem · `03` tentativas · `04` rede e prioridade · `05` pandemia · `06` desigualdade e municípios |
-| `analise/RELATORIO.md` | relatório executivo: achados, recomendações e limitações |
-| `analise/dashboard/app.py` | dashboard Streamlit |
-| `src/janeiro_branco/analytics/` | métricas, indicadores e estilo dos gráficos usados por tudo acima |
-
-## Etapas para fazer uma análise similar
-
-| Etapa | O que fazer | Onde ver neste projeto |
+| Projeto | Comando | Ou pelo navegador |
 |---|---|---|
-| 1. Perguntas | Transforme o tema em 5–6 perguntas que um gestor faria | `analise/README.md` |
-| 2. Conhecer os dados | Descubra o que cada tabela cobre e o que uma linha representa | notebook `00_guia_dos_dados` |
-| 3. SQL | Responda às perguntas com SQL | `analise/sql/` |
-| 4. Exploração | Tendência, regiões e perfil, com uma conclusão por notebook | notebooks `01`, `02`, `03` |
-| 5. Métodos | Taxa por 100 mil, taxa padronizada por idade, IC de Poisson | `analytics/metrics.py` |
-| 6. Análises de decisão | Prioridade (risco × rede), ruptura da pandemia, desigualdade | notebooks `04`, `05`, `06` |
-| 7. Visualização | Título = conclusão, paleta acessível, um eixo por gráfico | `analise/relatorio/figuras/` |
-| 8. Dashboard | Filtros, mapa e uma tabela para cada gráfico | `analise/dashboard/app.py` |
-| 9. Storytelling | Uma página para o gestor: achados, recomendações, limitações | `analise/RELATORIO.md` |
-| 10. Publicar | Dashboard no Streamlit Community Cloud e um post com 1 gráfico | `analise/PORTFOLIO.md` |
+| 🛠️ Engenharia de dados | `git switch data-engineer` | [branch `data-engineer`](https://github.com/academydserec/dse-jan-branco-2027/tree/data-engineer) |
+| 📊 Análise de dados | `git switch analista-dados` | [branch `analista-dados`](https://github.com/academydserec/dse-jan-branco-2027/tree/analista-dados) |
+| 🔬 Ciência de dados | `git switch data-scientist` | [branch `data-scientist`](https://github.com/academydserec/dse-jan-branco-2027/tree/data-scientist) |
 
-## Principais achados
+## O que você consegue realizar em cada um
 
-- A taxa de suicídio subiu **50%** entre 2015 e 2023 (5,5 → 8,2 por 100 mil; 17 mil óbitos em 2023).
-- Entre 20 e 29 anos a alta foi de **72%**; as notificações de autolesão foram multiplicadas por **4,6**, com pico entre 15 e 19 anos.
-- **34 notificações por óbito** entre mulheres e 4 entre homens.
-- A cobertura de CAPS **não acompanha** a mortalidade entre UFs (r ≈ 0); DF, MS, AP, AC, RO, PR e GO têm taxa acima da mediana e rede abaixo dela.
+### 🛠️ Engenharia de dados — branch `data-engineer`
 
-Detalhes, recomendações e limitações: [analise/RELATORIO.md](analise/RELATORIO.md).
+Para quem quer trabalhar como **engenheiro(a) de dados**.
 
-## Para ir além
+Você constrói um **pipeline que transforma seis bases públicas brutas em dados confiáveis**:
 
-- [analise/README.md](analise/README.md): perguntas, métodos e limitações em detalhe.
-- [analise/PORTFOLIO.md](analise/PORTFOLIO.md): roteiro de estudo, ideias para deixar o projeto seu, perguntas de entrevista e como publicar.
-- Atualizar os dados exige o pipeline de engenharia (branch `data-engineer`) e depois `jb snapshot`.
+- baixa automaticamente os arquivos do DATASUS e da API do IBGE;
+- organiza os dados em camadas (bronze → silver → gold) e entrega 14 tabelas analíticas num warehouse DuckDB;
+- garante a qualidade com testes de dados e contratos de schema;
+- orquestra tudo com Dagster, roda em Docker e é testado no CI a cada push.
+
+**Resultado:** dados prontos e confiáveis sobre saúde mental para o Brasil inteiro, que se
+atualizam com um comando.
+
+### 📊 Análise de dados — branch `analista-dados`
+
+Para quem quer trabalhar como **analista de dados**. Não é preciso rodar o pipeline: os dados
+já vêm prontos na branch.
+
+Você transforma os dados em **respostas e recomendações**:
+
+- responde perguntas de negócio com SQL e notebooks (tendência, perfil, tentativas, rede, pandemia, desigualdade);
+- usa os métodos certos: taxa padronizada por idade, intervalos de confiança, projeção de tendência;
+- comunica com gráficos claros, um relatório executivo e um dashboard interativo.
+
+**Resultado:** um diagnóstico de onde e para quem agir, com recomendações para gestores de
+saúde e um dashboard pronto para publicar.
+
+### 🔬 Ciência de dados — branch `data-scientist`
+
+Para quem quer trabalhar como **cientista de dados**. Não é preciso rodar o pipeline: os dados
+de modelagem já vêm na branch.
+
+Você usa **modelos para responder o que a contagem simples não responde**:
+
+- identifica os municípios com risco realmente alto com estimação Bayesiana empírica;
+- prevê os óbitos por UF, comparando modelos ano a ano e calibrando o intervalo de incerteza;
+- treina um classificador sobre repetição da autolesão, com validação no tempo, análise de equidade e Model Card.
+
+**Resultado:** modelos validados, com incerteza e limites de uso documentados.
+
+## Se você fizer os três
+
+Juntos, os projetos formam um **produto de dados completo, da fonte à decisão**:
+
+```
+ dados públicos ─► engenharia ─► dados confiáveis ─┬─► análise  ─► o que aconteceu, relatório e dashboard
+ (DATASUS, IBGE)    (pipeline)    (gold + testes)  └─► ciência  ─► o que esperar, onde o risco é maior
+```
+
+| Com os três você terá | |
+|---|---|
+| **Um sistema de inteligência em saúde mental** | pipeline agendado que busca e valida os dados, painel que mostra a situação atual e modelos que apontam risco municipal e projetam os próximos anos |
+| **O ciclo completo de dados no portfólio** | ingestão, qualidade, orquestração, SQL, visualização, estatística, aprendizado de máquina e comunicação |
+| **Um caso para contar em entrevista** | "fui do FTP do DATASUS até recomendações e modelos validados para o SUS" |
+
+A ordem recomendada é **engenharia, depois análise, depois ciência de dados**: você entende de
+onde vem cada número antes de interpretá-lo, e conhece o problema antes de modelá-lo. As pontes
+são dois comandos: `jb snapshot` leva a camada gold para a análise, e `jb ds-dataset` monta o
+dataset de modelagem a partir do pipeline.
+
+## Fontes de dados
+
+| Fonte | Conteúdo |
+|---|---|
+| SIM (DATASUS) | óbitos por suicídio (CID-10 X60–X84) |
+| SINAN (DATASUS) | notificações de violência autoprovocada |
+| SIH/SUS (DATASUS) | internações por transtornos mentais (CID-10 capítulo F) |
+| SIA/RAAS (DATASUS) | atendimentos em CAPS |
+| CNES (DATASUS) | CAPS e leitos de saúde mental |
+| IBGE (SIDRA) | população, estrutura etária, renda per capita e Gini |
 
 ## Comunicação responsável
 
 Este projeto segue as recomendações da OMS para quem publica sobre suicídio: meios apenas em
-categorias amplas, sem linguagem sensacionalista e sempre com canais de ajuda.
-**CVV — 188**, 24 horas, gratuito.
+categorias amplas, sem linguagem sensacionalista, sem atribuir o suicídio a uma causa única e
+sempre com canais de ajuda.
+
+**Precisa conversar? CVV — 188**, 24 horas, gratuito · cvv.org.br
