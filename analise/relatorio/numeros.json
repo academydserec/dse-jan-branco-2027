@@ -1,0 +1,25 @@
+{
+  "ano_inicial": 2015,
+  "ano_final": 2023,
+  "obitos_ultimo_ano": 17002,
+  "taxa_ultimo_ano": 8.18,
+  "taxa_primeiro_ano": 5.47,
+  "variacao_taxa_pct": 49.5,
+  "cagr_taxa_pct": 5.2,
+  "obitos_por_dia": 46.6,
+  "notificacoes_ultimo_ano": 182434,
+  "ano_notificacoes": 2023,
+  "caps_total": 3398,
+  "caps_100k_brasil": 1.6,
+  "excesso_pos_pandemia_pct": 6.8,
+  "pre_pandemia": [
+    2018,
+    2019
+  ],
+  "pos_pandemia": [
+    2020,
+    2021,
+    2022,
+    2023
+  ]
+}

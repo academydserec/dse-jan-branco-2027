@@ -1,0 +1,201 @@
+{
+  "executado_em": "2026-12-04T14:14:55+00:00",
+  "resumo": {
+    "ok": 22,
+    "alerta": 1,
+    "falha": 0,
+    "erro_execucao": 0
+  },
+  "checks": [
+    {
+      "name": "populacao_positiva",
+      "severity": "error",
+      "description": "toda UF/ano tem população > 0",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "populacao_completa",
+      "severity": "error",
+      "description": "todo UF/ano com dados de saúde tem denominador populacional",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "suicidio_cid_no_intervalo",
+      "severity": "error",
+      "description": "silver de suicídios só contém X60–X84",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "suicidio_uf_residencia_preenchida",
+      "severity": "warn",
+      "description": "no máximo 2% dos óbitos sem UF de residência válida",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "suicidio_idade_preenchida",
+      "severity": "warn",
+      "description": "no máximo 2% dos óbitos com idade ignorada (são excluídos da taxa padronizada)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "taxa_suicidio_plausivel",
+      "severity": "warn",
+      "description": "taxa bruta estadual entre 0,5 e 30 por 100 mil (fora disso, investigar)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "taxa_padronizada_presente",
+      "severity": "error",
+      "description": "toda UF/ano da taxa bruta tem taxa padronizada (quando há estrutura etária)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "estrutura_etaria_soma_1",
+      "severity": "error",
+      "description": "proporções por faixa etária somam 1",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "sih_ano_completo",
+      "severity": "warn",
+      "description": "internações: UF/ano com 12 competências (ano parcial subestima a taxa)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "raas_ano_completo",
+      "severity": "warn",
+      "description": "RAAS: UF/ano com 12 competências",
+      "status": "alerta",
+      "violacoes": 1,
+      "amostra": [
+        {
+          "sigla_uf": "AP",
+          "ano": "2023",
+          "meses_cobertos": "11"
+        }
+      ]
+    },
+    {
+      "name": "internacao_valor_nao_negativo",
+      "severity": "error",
+      "description": "valores e permanência não negativos",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "correlacao_no_intervalo",
+      "severity": "error",
+      "description": "coeficiente de correlação em [-1, 1]",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_suicidio_uf_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_suicidio_uf_ano: (cod_uf, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_suicidio_padronizada_uf_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_suicidio_padronizada_uf_ano: (cod_uf, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_suicidio_regiao_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_suicidio_regiao_ano: (regiao, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_suicidio_municipio_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_suicidio_municipio_ano: (cod_mun, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_autoprovocada_uf_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_autoprovocada_uf_ano: (cod_uf, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_internacoes_uf_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_internacoes_uf_ano: (cod_uf, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_raas_uf_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_raas_uf_ano: (cod_uf, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_capacidade_uf",
+      "severity": "error",
+      "description": "granularidade única em gold_capacidade_uf: (cod_uf, competencia)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_pandemia_uf",
+      "severity": "error",
+      "description": "granularidade única em gold_pandemia_uf: (cod_uf)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_socioeconomico_uf_ano",
+      "severity": "error",
+      "description": "granularidade única em gold_socioeconomico_uf_ano: (cod_uf, ano)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    },
+    {
+      "name": "unico__gold_correlacoes",
+      "severity": "error",
+      "description": "granularidade única em gold_correlacoes: (ano, indicador, fator)",
+      "status": "ok",
+      "violacoes": 0,
+      "amostra": []
+    }
+  ]
+}

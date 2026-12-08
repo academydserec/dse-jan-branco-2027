@@ -7,6 +7,9 @@ Uso:
     jb silver && jb gold && jb quality               # reprocessa sem baixar
     jb status                                        # o que já foi ingerido
     jb docs                                          # gera o dicionário de dados
+    jb snapshot                                      # publica a gold em analise/dados
+    jb relatorio                                     # gera as figuras do relatório
+    jb dashboard                                     # abre o dashboard (Streamlit)
 """
 
 from __future__ import annotations
@@ -262,7 +265,8 @@ def step_status(paths: config.Paths) -> None:
 def build_parser() -> argparse.ArgumentParser:
     d = config.RunConfig()
     p = argparse.ArgumentParser(prog="jb", description="Pipeline Mapa da Saúde Mental no Brasil")
-    p.add_argument("command", choices=["extract", "silver", "gold", "quality", "run", "status", "docs"])
+    p.add_argument("command", choices=["extract", "silver", "gold", "quality", "run", "status", "docs",
+                                           "snapshot", "relatorio", "dashboard"])
     p.add_argument("--years", default="2010-2023", help="anos das bases anuais (SIM, SINAN). Ex.: 2010-2023")
     p.add_argument("--monthly-years", default=f"{d.monthly_years[0]}-{d.monthly_years[-1]}",
                    help="anos das bases mensais (SIH, RAAS)")
@@ -297,6 +301,21 @@ def main(argv: list[str] | None = None) -> int:
         out = catalog.write_data_dictionary(paths)
         print(f"dicionário de dados: {out}")
         return 0
+    # --- análise (consome a gold; imports tardios: dependências opcionais) ---
+    if args.command == "snapshot":
+        from janeiro_branco.analytics import snapshot
+        meta = snapshot.exportar(paths)
+        print(json.dumps(meta["cobertura"], indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "relatorio":
+        from janeiro_branco.analytics import report
+        for f in report.gerar_figuras():
+            print(f"figura: {f}")
+        return 0
+    if args.command == "dashboard":
+        import subprocess
+        app = config.PROJECT_ROOT / "analise" / "dashboard" / "app.py"
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app)])
     if args.command in ("extract", "run"):
         ok &= step_extract(run, paths, workers=args.workers, force=args.force) == 0
     if args.command in ("silver", "run"):
