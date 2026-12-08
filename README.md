@@ -51,6 +51,9 @@ python -m venv .venv
 pip install -e ".[dev]"
 ```
 
+No Linux ou macOS, ative o ambiente com `source .venv/bin/activate`. Se o PowerShell bloquear a
+ativação, rode antes `Set-ExecutionPolicy -Scope Process RemoteSigned`.
+
 **2. Conferir que tudo funciona (sem rede)**
 
 ```powershell
