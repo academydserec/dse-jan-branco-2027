@@ -27,8 +27,11 @@ cd dse-jan-branco-2027
 git switch analista-dados
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e ".[analise]"
+pip install -e ".[analise,dev]"
 ```
+
+No Linux ou macOS, ative o ambiente com `source .venv/bin/activate`. Se o PowerShell bloquear a
+ativação, rode antes `Set-ExecutionPolicy -Scope Process RemoteSigned`.
 
 **2. Ler as análises.** Os notebooks já estão salvos com as saídas; dá para lê-los direto no
 GitHub ou abrir localmente:
