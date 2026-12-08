@@ -1,0 +1,35 @@
+{
+  "gerado_em": "2026-12-04T22:22:07+00:00",
+  "fonte": "SINAN/VIOL (DATASUS), lesão autoprovocada = 1",
+  "anos": [
+    2015,
+    2023
+  ],
+  "notificacoes_total": 905491,
+  "linhas_com_alvo": 702226,
+  "prevalencia_alvo": 0.5269,
+  "alvo": "reincidente: a notificação informa episódio anterior de violência autoprovocada (OUT_VEZES = 1)",
+  "features": [
+    "regiao",
+    "sigla_uf",
+    "faixa_etaria",
+    "sexo",
+    "raca_cor",
+    "escolaridade",
+    "local_ocorrencia",
+    "meio_principal",
+    "transtorno_mental",
+    "deficiencia",
+    "meio_enven",
+    "meio_corte",
+    "meio_enfor",
+    "meio_forca",
+    "meio_objeto",
+    "meio_fogo",
+    "meio_quente",
+    "meio_outros",
+    "notificada_fora_da_uf",
+    "ano",
+    "n_meios"
+  ]
+}
