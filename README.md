@@ -104,3 +104,4 @@ categorias amplas, sem linguagem sensacionalista, sem atribuir o suicídio a uma
 sempre com canais de ajuda.
 
 **Precisa conversar? CVV — 188**, 24 horas, gratuito · cvv.org.br
+Criado por @MGabrielaAlvesZuppardo
