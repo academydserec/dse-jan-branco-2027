@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, data-engineer, analista-dados, data-scientist]
+    branches: [main, data-engineer, analista-dados, data-scientist, engenharia-ia]
   pull_request:
 
 jobs:
@@ -14,8 +14,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e ".[dev,dagster,ciencia]"
-      - run: ruff check src tests analise ciencia
+      - run: pip install -e ".[dev,dagster,ciencia,ia]"
+      - run: ruff check src tests analise ciencia ia
       - run: pytest -q
       - name: Validar definições do Dagster
         run: dagster definitions validate
