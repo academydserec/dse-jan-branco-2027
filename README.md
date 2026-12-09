@@ -6,9 +6,9 @@ Projeto de portfólio sobre saúde mental no Brasil com **dados públicos** do D
 mortalidade por suicídio, autolesões notificadas, internações por transtornos mentais e a rede
 de atenção psicossocial (CAPS e leitos).
 
-O repositório tem **três projetos**, um para cada carreira em dados. A `main` reúne o código dos
-três; cada projeto também tem a sua branch, com um README específico da área e o passo a passo
-completo para reproduzir. Escolha o da sua carreira, ou faça os três.
+O repositório tem **quatro projetos**, um para cada carreira em dados e IA. A `main` reúne o código
+dos quatro; cada projeto também tem a sua branch, com um README específico da área e o passo a passo
+completo para reproduzir. Escolha o da sua carreira, ou faça todos.
 
 ## Como acessar cada projeto
 
@@ -22,6 +22,7 @@ cd dse-jan-branco-2027
 | 🛠️ Engenharia de dados | `git switch data-engineer` | [branch `data-engineer`](https://github.com/academydserec/dse-jan-branco-2027/tree/data-engineer) |
 | 📊 Análise de dados | `git switch analista-dados` | [branch `analista-dados`](https://github.com/academydserec/dse-jan-branco-2027/tree/analista-dados) |
 | 🔬 Ciência de dados | `git switch data-scientist` | [branch `data-scientist`](https://github.com/academydserec/dse-jan-branco-2027/tree/data-scientist) |
+| 🤖 Engenharia de IA | `git switch engenharia-ia` | [branch `engenharia-ia`](https://github.com/academydserec/dse-jan-branco-2027/tree/engenharia-ia) |
 
 ## O que você consegue realizar em cada um
 
@@ -66,7 +67,21 @@ Você usa **modelos para responder o que a contagem simples não responde**:
 
 **Resultado:** modelos validados, com incerteza e limites de uso documentados.
 
-## Se você fizer os três
+### 🤖 Engenharia de IA — branch `engenharia-ia`
+
+Para quem quer trabalhar como **engenheiro(a) de IA**. Roda tudo na sua máquina, com um modelo
+de linguagem pequeno pelo [Ollama](https://ollama.com): sem chave de API e sem custo por pergunta.
+
+Você constrói um **assistente que responde perguntas sobre os indicadores e a metodologia**:
+
+- busca na documentação do projeto (BM25) e consultas aos dados agregados da camada gold;
+- o modelo escolhe a consulta e redige a resposta, enquanto o código extrai local e ano;
+- confere os números da resposta contra os dados e responde com regras fixas (CVV 188) a pedidos de ajuda;
+- mede a qualidade com uma avaliação e entrega uma API (FastAPI) e uma conversa no navegador (Streamlit).
+
+**Resultado:** um assistente local, avaliado e com limites documentados. Guia em [`ia/README.md`](ia/README.md).
+
+## Se você fizer todos
 
 Juntos, os projetos formam um **produto de dados completo, da fonte à decisão**:
 
@@ -75,13 +90,13 @@ Juntos, os projetos formam um **produto de dados completo, da fonte à decisão*
  (DATASUS, IBGE)    (pipeline)    (gold + testes)  └─► ciência  ─► o que esperar, onde o risco é maior
 ```
 
-| Com os três você terá | |
+| Com todos você terá | |
 |---|---|
-| **Um sistema de inteligência em saúde mental** | pipeline agendado que busca e valida os dados, painel que mostra a situação atual e modelos que apontam risco municipal e projetam os próximos anos |
+| **Um sistema de inteligência em saúde mental** | pipeline agendado que busca e valida os dados, painel que mostra a situação atual e modelos que apontam risco municipal e projetam os próximos anos, e um assistente local que responde perguntas sobre tudo isso |
 | **O ciclo completo de dados no portfólio** | ingestão, qualidade, orquestração, SQL, visualização, estatística, aprendizado de máquina e comunicação |
 | **Um caso para contar em entrevista** | "fui do FTP do DATASUS até recomendações e modelos validados para o SUS" |
 
-A ordem recomendada é **engenharia, depois análise, depois ciência de dados**: você entende de
+A ordem recomendada é **engenharia, depois análise, ciência de dados e, por fim, IA**: você entende de
 onde vem cada número antes de interpretá-lo, e conhece o problema antes de modelá-lo. As pontes
 são dois comandos: `jb snapshot` leva a camada gold para a análise, e `jb ds-dataset` monta o
 dataset de modelagem a partir do pipeline.
