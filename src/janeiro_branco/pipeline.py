@@ -12,6 +12,9 @@ Uso:
     jb dashboard                                     # abre o dashboard (Streamlit)
     jb ds-dataset                                    # monta o dataset de modelagem (SINAN)
     jb ds-treinar                                    # treina e avalia o classificador
+    jb ia-perguntar "Quantos CAPS há no Piauí?"      # assistente local (Ollama)
+    jb ia-avaliar [--com-modelo]                     # avalia o assistente
+    jb ia-chat  |  jb ia-api                         # conversa no navegador | API
 """
 
 from __future__ import annotations
@@ -269,7 +272,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="jb", description="Pipeline Mapa da Saúde Mental no Brasil")
     p.add_argument("command", choices=["extract", "silver", "gold", "quality", "run", "status", "docs",
                                            "snapshot", "relatorio", "dashboard",
-                                           "ds-dataset", "ds-treinar"])
+                                           "ds-dataset", "ds-treinar",
+                                           "ia-perguntar", "ia-avaliar", "ia-chat", "ia-api"])
+    p.add_argument("texto", nargs="?", help="pergunta para o ia-perguntar")
+    p.add_argument("--com-modelo", action="store_true", help="ia-avaliar: inclui as etapas que usam o Ollama")
     p.add_argument("--years", default="2010-2023", help="anos das bases anuais (SIM, SINAN). Ex.: 2010-2023")
     p.add_argument("--monthly-years", default=f"{d.monthly_years[0]}-{d.monthly_years[-1]}",
                    help="anos das bases mensais (SIH, RAAS)")
@@ -313,6 +319,40 @@ def main(argv: list[str] | None = None) -> int:
         from janeiro_branco.ds import classifier, dataset
         resumo = classifier.salvar(classifier.treinar(dataset.carregar()))
         print(json.dumps(resumo["teste"], indent=2, ensure_ascii=False))
+        return 0
+    # --- engenharia de IA (imports tardios: extra [ia]) ---
+    if args.command == "ia-perguntar":
+        from janeiro_branco.ia import assistente
+        from janeiro_branco.ia.modelo import ModeloIndisponivel, Ollama
+        if not args.texto:
+            print('Informe a pergunta: jb ia-perguntar "sua pergunta"')
+            return 2
+        try:
+            r = assistente.responder(args.texto, Ollama())
+        except ModeloIndisponivel as err:
+            print(err)
+            return 1
+        print(r.texto)
+        for fonte in r.fontes:
+            print(f"fonte: {fonte}")
+        return 0
+    if args.command == "ia-avaliar":
+        from janeiro_branco.ia import avaliacao
+        from janeiro_branco.ia.modelo import ModeloIndisponivel, Ollama
+        try:
+            res = avaliacao.com_modelo(Ollama()) if args.com_modelo else avaliacao.sem_modelo()
+        except ModeloIndisponivel as err:
+            print(err)
+            return 1
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+    if args.command == "ia-chat":
+        import subprocess
+        app = config.PROJECT_ROOT / "ia" / "app.py"
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(app)])
+    if args.command == "ia-api":
+        import uvicorn
+        uvicorn.run("janeiro_branco.ia.api:app", host="127.0.0.1", port=8000)
         return 0
     # --- análise (consome a gold; imports tardios: dependências opcionais) ---
     if args.command == "snapshot":
